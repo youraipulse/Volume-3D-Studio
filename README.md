@@ -75,7 +75,15 @@ Keep the terminal open while you use the tool. To stop it, press `Ctrl+C` in the
 
 ### Self-contained build
 
-`npm run build:standalone` writes two files:
+You can build a single HTML file with the whole tool inside. It opens by double-click, with no install, no server and no internet, so it is the easiest way to share the tool with someone.
+
+These files are **not included in the repository**. To build them, run `npm install` once (see Getting started), then:
+
+```bash
+npm run build:standalone
+```
+
+It creates two files in the `dist/` folder:
 
 | File | Backgrounds | Size |
 | --- | --- | --- |
