@@ -1,0 +1,21 @@
+{
+  "name": "volume-3d-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node scripts/build-single.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "fetch-envs": "node scripts/fetch-envs.mjs",
+    "pack-hdr": "node scripts/pack-hdr.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

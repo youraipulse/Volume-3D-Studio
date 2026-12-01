@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Volume 3D Studio</title>
+  <meta name="claude:viewport-fit-sides" content="cover" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- The object in its space (full screen, drag to turn) -->
+  <div class="stage" id="stage" aria-label="Drag to turn the object"></div>
+  <div class="loading" id="loading" hidden>Loading space…</div>
+
+  <header class="top">
+    <div class="wordmark">Volume <span>3D Studio</span></div>
+    <nav class="nav" id="source-tabs" aria-label="What to place">
+      <button data-source="shape" class="active">Shapes</button>
+      <button data-source="icon">Icons</button>
+      <button data-source="text">Text</button>
+      <button data-source="model">Model</button>
+    </nav>
+    <div class="top-actions">
+      <button class="link" id="btn-panel" aria-expanded="true" aria-controls="panel">Adjust</button>
+      <div class="export-wrap">
+        <button class="btn-solid" id="btn-export" aria-haspopup="dialog" aria-expanded="false" aria-controls="export-pop">
+          Export
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <div class="export-pop" id="export-pop" role="dialog" aria-label="Export" hidden>
+          <div class="pop-label">format</div>
+          <div class="seg" id="format">
+            <button data-format="png" class="active">PNG</button>
+            <button data-format="jpg">JPEG</button>
+            <button data-format="svg">SVG</button>
+            <button data-format="vector" title="SVG vector: flat polygons, object only">Vector</button>
+          </div>
+          <div class="pop-label">background</div>
+          <div class="seg" id="bg-mode">
+            <button data-bg="with" class="active">with space</button>
+            <button data-bg="without">object only</button>
+          </div>
+          <div class="pop-label">angles</div>
+          <div class="seg" id="angles">
+            <button data-angles="1" class="active">this view</button>
+            <button data-angles="4" title="front, 3/4 right, 3/4 left and top, as 4 files">4 angles</button>
+          </div>
+          <div class="row">
+            <label class="field">ratio
+              <select id="aspect">
+                <option value="16:9">16:9</option>
+                <option value="1:1">1:1</option>
+                <option value="4:3">4:3</option>
+                <option value="3:4">3:4</option>
+                <option value="9:16">9:16</option>
+              </select>
+            </label>
+            <label class="field">size
+              <select id="quality">
+                <option value="1024">1K</option>
+                <option value="2048" selected>2K</option>
+                <option value="4096">4K</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted" id="export-hint">2048 × 1152 PNG, with background</p>
+          <button class="btn-solid wide" id="btn-save">Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Elements -->
+  <section class="strip" aria-label="Elements">
+    <div class="strip-pane" data-pane="shape"><div class="cards" id="shape-grid"></div></div>
+    <div class="strip-pane" data-pane="icon" hidden>
+      <div class="cards" id="icon-grid">
+        <label class="card card-upload" title="Upload SVG">
+          <input type="file" accept=".svg,image/svg+xml" id="svg-input" hidden />
+          <span class="card-plus">+</span>
+          <span class="card-name">Upload SVG</span>
+        </label>
+      </div>
+    </div>
+    <div class="strip-pane" data-pane="text" hidden>
+      <div class="pill text-pill">
+        <input id="text-input" value="3D" maxlength="24" autocomplete="off" aria-label="Text" />
+      </div>
+    </div>
+    <div class="strip-pane" data-pane="model" hidden>
+      <label class="pill drop-pill" for="model-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        drop .glb file here
+      </label>
+      <input type="file" accept=".glb,.gltf" id="model-input" hidden />
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <aside class="panel no-anim" id="panel" aria-label="Settings">
+    <section class="group" id="geometry-section" hidden>
+      <h2>volume</h2>
+      <div class="slider" data-key="depth" data-min="0.05" data-max="1.5" data-step="0.01" data-label="depth"></div>
+      <div class="slider" data-key="bevel" data-min="0" data-max="0.3" data-step="0.005" data-label="bevel"></div>
+    </section>
+
+    <section class="group">
+      <h2>surface</h2>
+      <div class="materials" id="material-grid"></div>
+      <div class="material-params" id="material-params"></div>
+      <div class="swatches" id="swatches">
+        <label class="swatch custom" title="Custom colour">
+          <input type="color" id="color-input" value="#6c4bff" aria-label="Custom colour" />
+        </label>
+      </div>
+      <label class="check" id="keep-materials-row" hidden><input type="checkbox" id="keep-materials" checked /> keep model's own materials</label>
+    </section>
+
+    <section class="group">
+      <h2>environment</h2>
+      <div class="spaces" id="space-grid"></div>
+      <div class="slider" data-key="horizon" data-min="0" data-max="360" data-step="1" data-label="horizon" data-unit="°"></div>
+      <div class="slider" data-key="intensity" data-min="0.3" data-max="2.5" data-step="0.01" data-label="intensity"></div>
+      <div class="slider" data-key="reflection" data-min="0" data-max="2" data-step="0.01" data-label="reflection"></div>
+      <div class="slider" data-key="shadow" data-min="0" data-max="1" data-step="0.01" data-label="shadow"></div>
+      <label class="check"><input type="checkbox" id="animate" checked /> animate the space</label>
+      <p class="muted">The space lights the object and shows in its reflections.</p>
+    </section>
+
+    <section class="group">
+      <h2>camera</h2>
+      <div class="chips" id="view-presets">
+        <button data-view="front">front</button>
+        <button data-view="three-quarter">3/4</button>
+        <button data-view="top">top</button>
+        <button data-view="low">low</button>
+        <button data-view="iso">iso</button>
+      </div>
+      <div class="slider" data-key="fov" data-min="12" data-max="70" data-step="1" data-label="lens" data-unit="°"></div>
+      <div class="slider" data-key="padding" data-min="0.7" data-max="3" data-step="0.01" data-label="distance"></div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="autorotate" /> turntable</label>
+        <button class="link" id="btn-reset-view">reset view</button>
+      </div>
+    </section>
+
+  </aside>
+
+  <div class="drop-hint" id="drop-hint">drop .glb, .gltf or .svg</div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    // This is the source page: opened straight from disk, the browser will not load its
+    // modules, so explain what to open instead. Built pages do not reference src/main.js.
+    if (location.protocol === 'file:' && document.querySelector('script[src$="/src/main.js"]')) {
+      const cmd = (c) =>
+        '<code style="display:block;margin:8px 0;padding:10px 14px;border-radius:8px;background:#232327;' +
+        'color:#6fd6e3;font:15px/1.4 ui-monospace,Consolas,monospace;user-select:all">' + c + '</code>';
+      const step = (n, html) =>
+        '<li style="display:flex;gap:14px;margin:0 0 22px">' +
+        '<span style="flex:none;width:28px;height:28px;border-radius:50%;background:#2c2c31;color:#fff;' +
+        'display:grid;place-items:center;font-size:14px">' + n + '</span><div style="flex:1">' + html + '</div></li>';
+      const muted = (t) => '<div style="color:#9a9aa0;font-size:14px;margin-top:4px">' + t + '</div>';
+      document.body.innerHTML =
+        '<div style="max-width:600px;margin:9vh auto;padding:0 24px;font:16px/1.55 system-ui,sans-serif;color:#eee">' +
+        '<h1 style="font-size:30px;font-weight:500;margin:0 0 10px">Volume 3D Studio</h1>' +
+        '<p style="color:#9a9aa0;margin:0 0 32px">This page cannot run when opened straight from disk. ' +
+        'Start it with a small local server — it takes a minute:</p>' +
+        '<ol style="list-style:none;padding:0;margin:0">' +
+        step(1, 'Install <a href="https://nodejs.org/" style="color:#6fd6e3">Node.js</a> (LTS version). Only needed once.') +
+        step(2, 'Open a terminal in this folder.' +
+          muted('Windows: open the folder, right-click an empty space → <b>Open in Terminal</b>.<br>' +
+                'macOS: right-click the folder in Finder → <b>New Terminal at Folder</b>.')) +
+        step(3, 'Type these commands, pressing Enter after each:' +
+          cmd('npm install') + muted('Only the first time: downloads what the tool needs.') +
+          cmd('npm run dev')) +
+        step(4, 'Open <a href="http://localhost:5173" style="color:#6fd6e3">http://localhost:5173</a> ' +
+          'or type this address into your browser.' +
+          muted('Keep the terminal open while you use the tool. To stop it, press Ctrl+C there.')) +
+        '</ol></div>';
+      document.body.style.background = '#151517';
+    }
+  </script>
+</body>
+</html>

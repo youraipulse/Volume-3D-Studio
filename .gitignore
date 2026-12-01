@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output (regenerate with npm run build / build:single / build:standalone)
+dist/
+
+# local editor and assistant settings
+.claude/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# logs
+*.log
+npm-debug.log*
+
+# original Radiance HDRs: only needed to re-pack, the app uses the *.rgbe.png copies.
+# Re-download with npm run fetch-envs.
+public/env/*.hdr
